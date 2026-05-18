@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Darteko · Dart Skor Tahtası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ÜST: Status pill + Theme toggle -->
+    <div class="top-utility">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span>Darteko · canlı skor</span>
+      </div>
+      <button class="theme-toggle" aria-label="Tema değiştir">☀︎</button>
+    </div>
+
+    <!-- SPOTIFY DYNAMIC ISLAND -->
+    <a class="island" href="https://open.spotify.com/playlist/37i9dQZF1EJzGcYgpaOt8a" target="_blank" rel="noopener noreferrer">
+      <div class="island-left">
+        <div class="eq">
+          <div class="eq-bar" style="height:4px;"></div>
+          <div class="eq-bar" style="height:10px;"></div>
+          <div class="eq-bar" style="height:6px;"></div>
+        </div>
+        <div>
+          <div class="island-title">🎯 Dart Mode</div>
+          <div class="island-sub">Okları hazırlarken aç, herkes ısınsın</div>
+        </div>
+      </div>
+      <span class="island-cta">Spotify ▸</span>
+    </a>
+
+    <!-- ====================================================
+         EKRAN 1: ANA SAYFA — OYUN SEÇİMİ
+         ==================================================== -->
+    <div id="screen-home" class="screen active">
+      <div class="card">
+        <div class="page-header">
+          <div class="page-title">Darteko</div>
+          <div class="page-subtitle">Hangi oyun?</div>
+        </div>
+
+        <div class="game-grid">
+          <button class="game-card" onclick="App.openGame('cricket')">
+            <div class="game-icon">🎯</div>
+            <div class="game-info">
+              <div class="game-name">Cricket Klasik</div>
+              <div class="game-desc">7 hedef · 15-20 + Bull · puanlı</div>
+            </div>
+            <div class="game-arrow">›</div>
+          </button>
+
+          <button class="game-card" onclick="App.openGame('cricket10')">
+            <div class="game-icon">⚙️</div>
+            <div class="game-info">
+              <div class="game-name">Cricket 10</div>
+              <div class="game-desc">10 hedef · 15-20 + D/T/B/H · hızlı</div>
+            </div>
+            <div class="game-arrow">›</div>
+          </button>
+
+          <button class="game-card" onclick="App.openGame('x01')">
+            <div class="game-icon">🔢</div>
+            <div class="game-info">
+              <div class="game-name">X01</div>
+              <div class="game-desc">301 / 501 / 701 — sıfırla bitir</div>
+            </div>
+            <div class="game-arrow">›</div>
+          </button>
+
+          <button class="game-card" onclick="App.openGame('killer')">
+            <div class="game-icon">⚡</div>
+            <div class="game-info">
+              <div class="game-name">Killer</div>
+              <div class="game-desc">Kalabalık grup — 3 can, geç ya da öl</div>
+            </div>
+            <div class="game-arrow">›</div>
+          </button>
+        </div>
+
+        <div class="text-muted text-center mt-4" style="font-size:11px;">
+          v2 · Made with ☕ for Türkiye's dart community
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 2: CRICKET — KURULUM
+         ==================================================== -->
+    <div id="screen-cricket-setup" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="App.goHome()">‹ Geri</button>
+        <span class="text-muted" style="font-size:13px;">Cricket</span>
+      </div>
+
+      <div class="card">
+        <div class="page-header">
+          <div class="page-title">Cricket</div>
+          <div class="page-subtitle">Oyuncuları seç</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Oyuncu sayısı</label>
+          <select id="cricket-player-count" class="select">
+            <option value="1">1 oyuncu (antreman)</option>
+            <option value="2" selected>2 oyuncu</option>
+            <option value="3">3 oyuncu</option>
+            <option value="4">4 oyuncu</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">İsimler</label>
+          <div id="cricket-pnames-container"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="Cricket.setupSubmit()">Başla</button>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 3: CRICKET — OYUN
+         ==================================================== -->
+    <div id="screen-cricket-game" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="Cricket.backToSetup()">‹ Oyuncular</button>
+        <span class="text-muted" style="font-size:13px;">Cricket</span>
+      </div>
+
+      <div class="card">
+        <div id="cricket-players" class="x01-players"></div>
+        <div id="cricket-grid" class="cricket-grid cols-2"></div>
+
+        <div id="cricket-modifiers" class="modifier-row">
+          <button class="mod-btn active" data-mod="1" onclick="Cricket.setMod(1)">Single</button>
+          <button class="mod-btn" data-mod="2" onclick="Cricket.setMod(2)">Double</button>
+          <button class="mod-btn" data-mod="3" onclick="Cricket.setMod(3)">Triple</button>
+          <button class="mod-btn" onclick="Cricket.nextPlayer()" style="background:var(--accent-soft); color:var(--accent); border-color:var(--accent);">Sıra ›</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="Cricket.undo()">↶ Geri al</button>
+          <button class="btn btn-primary" onclick="Cricket.resetMatch()">Yeni tur</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Nasıl oynanır</div>
+        <div class="text-muted" style="font-size:12px; line-height:1.55;">
+          Single = 1 işaret. Double = 2 işaret. Triple = 3 işaret (kapatır).
+          Önce modifier seç, sonra hedefe tıkla.
+          Tüm hedefleri kapatan + skoru en yüksek olan kazanır.
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 3B: CRICKET 10 — KURULUM
+         ==================================================== -->
+    <div id="screen-c10-setup" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="App.goHome()">‹ Geri</button>
+        <span class="text-muted" style="font-size:13px;">Cricket 10</span>
+      </div>
+
+      <div class="card">
+        <div class="page-header">
+          <div class="page-title">Cricket 10</div>
+          <div class="page-subtitle">10 hedef · 15-20 + D/T/B/H</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Oyuncu sayısı</label>
+          <select id="c10-player-count" class="select">
+            <option value="1">1 oyuncu (antreman)</option>
+            <option value="2" selected>2 oyuncu</option>
+            <option value="3">3 oyuncu</option>
+            <option value="4">4 oyuncu</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">İsimler</label>
+          <div id="c10-pnames-container"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="Cricket10.setupSubmit()">Başla</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Nasıl oynanır</div>
+        <div class="text-muted" style="font-size:12px; line-height:1.55;">
+          15, 16, 17, 18, 19, 20, <strong>D</strong> (herhangi double), <strong>T</strong> (herhangi triple), <strong>B</strong> (bull), <strong>H</strong> (house). Her hedefe 3 işaret atınca kapanır. Hücreye tıklayıp işaret ekle. İlk 10 hedefi kapatan kazanır. Skor takibi yok — sadece kapatma yarışı.
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 3C: CRICKET 10 — OYUN
+         ==================================================== -->
+    <div id="screen-c10-game" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="Cricket10.backToSetup()">‹ Oyuncular</button>
+        <span class="text-muted" style="font-size:13px;">Cricket 10</span>
+      </div>
+
+      <div class="card">
+        <div id="c10-players" class="x01-players"></div>
+        <div id="c10-grid" class="cricket-grid cols-2"></div>
+
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="Cricket10.undo()">↶ Geri al</button>
+          <button class="btn btn-primary" onclick="Cricket10.resetMatch()">Yeni tur</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Nasıl oynanır</div>
+        <div class="text-muted" style="font-size:12px; line-height:1.55;">
+          Hücreye tıklayarak işaret ekle (1 tap = 1 işaret). 3. tap'te hedef kapanır. Tüm 10 hedefi kapatan kazanır.
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 4: X01 — KURULUM
+         ==================================================== -->
+    <div id="screen-x01-setup" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="App.goHome()">‹ Geri</button>
+        <span class="text-muted" style="font-size:13px;">X01</span>
+      </div>
+
+      <div class="card">
+        <div class="page-header">
+          <div class="page-title">X01</div>
+          <div class="page-subtitle">Klasik — sıfıra in</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Oyuncu sayısı</label>
+          <select id="x01-player-count" class="select">
+            <option value="1">1 oyuncu (antreman)</option>
+            <option value="2" selected>2 oyuncu</option>
+            <option value="3">3 oyuncu</option>
+            <option value="4">4 oyuncu</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">İsimler</label>
+          <div id="x01-pnames-container"></div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Başlangıç skoru</label>
+          <div class="tab-switch">
+            <button class="tab-item x01-start-preset" data-val="301" onclick="event.preventDefault()">301</button>
+            <button class="tab-item active x01-start-preset" data-val="501" onclick="event.preventDefault()">501</button>
+            <button class="tab-item x01-start-preset" data-val="701" onclick="event.preventDefault()">701</button>
+          </div>
+          <input type="number" id="x01-start" class="input" value="501" min="2" max="9999" placeholder="veya kendi rakamın (ör. 623)">
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Zorluk</label>
+          <div style="display:grid; gap:8px;">
+            <label class="flex-row" style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; cursor:pointer;">
+              <input type="radio" name="x01-diff" value="straight" />
+              <div>
+                <div style="font-weight:600; font-size:13px;">Straight in / out</div>
+                <div class="text-muted" style="font-size:11px;">İstediğinle başla, istediğinle bitir</div>
+              </div>
+            </label>
+            <label class="flex-row" style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; cursor:pointer;">
+              <input type="radio" name="x01-diff" value="double-out" checked />
+              <div>
+                <div style="font-weight:600; font-size:13px;">Straight in & Double out</div>
+                <div class="text-muted" style="font-size:11px;">Klasik turnuva — son ok çift olmalı</div>
+              </div>
+            </label>
+            <label class="flex-row" style="padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; cursor:pointer;">
+              <input type="radio" name="x01-diff" value="double-in-out" />
+              <div>
+                <div style="font-weight:600; font-size:13px;">Double in & Double out</div>
+                <div class="text-muted" style="font-size:11px;">İlk vuran çift, son ok çift</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="X01.setupSubmit()">Başla</button>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 5: X01 — OYUN
+         ==================================================== -->
+    <div id="screen-x01-game" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="X01.backToSetup()">‹ Oyuncular</button>
+        <span class="text-muted" style="font-size:13px;">X01</span>
+      </div>
+
+      <div class="card">
+        <div id="x01-players" class="x01-players"></div>
+
+        <!-- Mevcut tur okları -->
+        <div class="x01-turn-info">
+          <div id="x01-darts" class="x01-darts"></div>
+          <div>
+            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em;">Tur</div>
+            <div id="x01-turn-total" class="x01-turn-total">0</div>
+          </div>
+        </div>
+
+        <!-- Modifier seçici -->
+        <div id="x01-modifiers" class="modifier-row">
+          <button class="mod-btn active" data-mod="1" onclick="X01.setMod(1)">S</button>
+          <button class="mod-btn" data-mod="2" onclick="X01.setMod(2)">D</button>
+          <button class="mod-btn" data-mod="3" onclick="X01.setMod(3)">T</button>
+          <button class="mod-btn miss" onclick="X01.pressMiss()">Iska</button>
+        </div>
+
+        <!-- Sayı keypad'i -->
+        <div id="x01-keypad" class="keypad"></div>
+
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="X01.pressPass()">Pas (Turu bitir)</button>
+          <button class="btn btn-secondary" onclick="X01.undo()">↶ Geri al</button>
+        </div>
+
+        <div class="mt-3">
+          <button class="btn btn-primary" onclick="X01.newGame()">Yeni Oyun</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Hızlı ipucu</div>
+        <div class="text-muted" style="font-size:12px; line-height:1.55;">
+          Önce modifier (S/D/T) seç, sonra sayıya bas. Atıştan sonra otomatik Single'a döner.
+          3 ok girilince sıra geçer. Atış iska gittiyse "Iska" butonu sonra sayı, veya
+          tüm turu atlamak için "Pas" butonu.
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 6: KILLER — KURULUM
+         ==================================================== -->
+    <div id="screen-killer-setup" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="App.goHome()">‹ Geri</button>
+        <span class="text-muted" style="font-size:13px;">Killer</span>
+      </div>
+
+      <div class="card">
+        <div class="page-header">
+          <div class="page-title">Killer</div>
+          <div class="page-subtitle">Kalabalık grup — 3 can</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Oyuncu isimleri</label>
+          <div class="text-muted mb-2" style="font-size:12px;">
+            Her satıra bir isim yaz, veya virgülle ayır. Sıra otomatik karışacak.
+          </div>
+          <textarea id="killer-names" class="textarea" rows="6"
+                    placeholder="Burak&#10;Mert&#10;Ayşe&#10;Can&#10;Zehra"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="Killer.setupSubmit()">Sırayı karıştır ve başla</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Nasıl oynanır</div>
+        <div class="text-muted" style="font-size:12px; line-height:1.55;">
+          İlk oyuncu serbest atar. Sonraki oyuncu önceki skora eşit ya da daha yüksek atmalı. Düşük atarsa 1 can kaybeder ve yeni hedef onun skoru olur. 3 canı biten elenir. Son kalan kazanır.
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================
+         EKRAN 7: KILLER — OYUN
+         ==================================================== -->
+    <div id="screen-killer-game" class="screen">
+      <div class="flex-between mb-3">
+        <button class="btn-back" onclick="Killer.backToSetup()">‹ Oyuncular</button>
+        <span class="text-muted" style="font-size:13px;">Killer</span>
+      </div>
+
+      <div class="card">
+        <!-- Hedef paneli -->
+        <div class="killer-target">
+          <div class="killer-target-label">Geçilmesi gereken</div>
+          <div id="killer-target-value" class="killer-target-value">—</div>
+          <div id="killer-target-player" class="killer-target-player"></div>
+        </div>
+
+        <!-- Skor girişi -->
+        <div class="flex-row mb-3" style="gap:6px;">
+          <input type="number" id="killer-score-input" class="input" placeholder="Toplam atılan skor (0-180)" min="0" max="180" inputmode="numeric" />
+          <button class="btn btn-primary" style="width:auto; min-width:90px;" onclick="Killer.submitScore()">Gönder</button>
+        </div>
+
+        <!-- Oyuncu listesi -->
+        <div class="section-title">Oyuncular & Canlar</div>
+        <div id="killer-players" class="killer-players"></div>
+
+        <!-- Geçmiş -->
+        <div class="killer-history">
+          <div class="section-title">Atış geçmişi</div>
+          <div id="killer-history" class="killer-history-list"></div>
+        </div>
+
+        <div class="action-row mt-3">
+          <button class="btn btn-secondary" onclick="Killer.undo()">↶ Geri al</button>
+          <button class="btn btn-primary" onclick="Killer.newGame()">Yeni oyun</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====================================================
+       SCRIPTS — Sıra önemli: shared → oyun modülleri → app
+       ==================================================== -->
+  <script src="js/shared.js"></script>
+  <script src="js/cricket.js"></script>
+  <script src="js/cricket10.js"></script>
+  <script src="js/x01.js"></script>
+  <script src="js/killer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
